@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Movie Picks</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #0a0a0a;
+            color: #e8e8e8;
+            line-height: 1.6;
+        }
+
+        /* Hero Section */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(ellipse at center, rgba(255,255,255,0.03) 0%, transparent 70%);
+            animation: rotate 30s linear infinite;
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .hero h1 {
+            font-size: clamp(3rem, 8vw, 7rem);
+            font-weight: 700;
+            letter-spacing: -0.04em;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, #fff 0%, #888 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            position: relative;
+            z-index: 1;
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            color: #666;
+            font-weight: 300;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            position: relative;
+            z-index: 1;
+        }
+
+        .scroll-hint {
+            position: absolute;
+            bottom: 3rem;
+            animation: bounce 2s infinite;
+            z-index: 1;
+        }
+
+        .scroll-hint svg {
+            width: 24px;
+            height: 24px;
+            stroke: #444;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(10px); }
+        }
+
+        /* Movie Sections */
+        .movie {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            padding: 6rem 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .movie::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            opacity: 0.04;
+            background-size: cover;
+            background-position: center;
+            filter: blur(60px) saturate(1.5);
+            transition: opacity 0.5s;
+        }
+
+        .movie:nth-child(2)::before { background-color: #1a237e; }
+        .movie:nth-child(3)::before { background-color: #004d40; }
+        .movie:nth-child(4)::before { background-color: #b71c1c; }
+        .movie:nth-child(5)::before { background-color: #e65100; }
+
+        .movie-inner {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4rem;
+            align-items: center;
+            position: relative;
+            z-index: 1;
+            opacity: 0;
+            transform: translateY(40px);
+            transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .movie-inner.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .movie:nth-child(odd) .movie-inner {
+            direction: rtl;
+        }
+
+        .movie:nth-child(odd) .movie-inner > * {
+            direction: ltr;
+        }
+
+        .movie-poster {
+            position: relative;
+            border-radius: 16px;
+            overflow: hidden;
+            aspect-ratio: 2/3;
+            box-shadow: 0 25px 60px rgba(0,0,0,0.5);
+        }
+
+        .movie-poster img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .movie-poster:hover img {
+            transform: scale(1.05);
+        }
+
+        .movie-number {
+            font-size: 8rem;
+            font-weight: 700;
+            color: rgba(255,255,255,0.04);
+            line-height: 1;
+            margin-bottom: -1rem;
+        }
+
+        .movie-info h2 {
+            font-size: clamp(2rem, 4vw, 3rem);
+            font-weight: 700;
+            letter-spacing: -0.03em;
+            margin-bottom: 0.5rem;
+            color: #fff;
+        }
+
+        .movie-meta {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .movie-meta span {
+            font-size: 0.85rem;
+            color: #888;
+            font-weight: 400;
+        }
+
+        .movie-meta .rating {
+            background: rgba(255,255,255,0.08);
+            padding: 0.25rem 0.75rem;
+            border-radius: 100px;
+            font-weight: 500;
+            color: #ffd700;
+        }
+
+        .movie-meta .genre {
+            background: rgba(255,255,255,0.05);
+            padding: 0.25rem 0.75rem;
+            border-radius: 100px;
+        }
+
+        .movie-description {
+            font-size: 1.05rem;
+            color: #999;
+            line-height: 1.8;
+            margin-bottom: 2rem;
+            font-weight: 300;
+        }
+
+        .movie-details {
+            display: flex;
+            gap: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .detail {
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+
+        .detail-label {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            color: #555;
+            font-weight: 500;
+        }
+
+        .detail-value {
+            font-size: 0.95rem;
+            color: #ccc;
+            font-weight: 400;
+        }
+
+        /* Divider */
+        .divider {
+            max-width: 1200px;
+            margin: 0 auto;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.08), transparent);
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 4rem 2rem;
+            color: #333;
+            font-size: 0.85rem;
+            font-weight: 300;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .movie-inner {
+                grid-template-columns: 1fr;
+                gap: 2rem;
+                text-align: center;
+            }
+
+            .movie:nth-child(odd) .movie-inner {
+                direction: ltr;
+            }
+
+            .movie-poster {
+                max-width: 300px;
+                margin: 0 auto;
+            }
+
+            .movie-number {
+                font-size: 5rem;
+            }
+
+            .movie-meta {
+                justify-content: center;
+            }
+
+            .movie-details {
+                justify-content: center;
+            }
+
+            .movie {
+                padding: 4rem 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Hero -->
+    <section class="hero">
+        <h1>Movie Picks</h1>
+        <p>Four films that stay with you</p>
+        <div class="scroll-hint">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+        </div>
+    </section>
+
+    <!-- Movie 1: Harry Potter -->
+    <section class="movie">
+        <div class="movie-inner">
+            <div class="movie-poster">
+                <img src="https://m.media-amazon.com/images/M/MV5BNmQ0ODBhMjUtNDRhOC00MGQzLTk5MTAtZDliODg2NjdjOGMzXkEyXkFqcGc@._V1_.jpg" alt="Harry Potter and the Philosopher's Stone">
+            </div>
+            <div class="movie-info">
+                <div class="movie-number">01</div>
+                <h2>Harry Potter and the Philosopher's Stone</h2>
+                <div class="movie-meta">
+                    <span class="rating">IMDb 7.7</span>
+                    <span class="genre">Family / Fantasy</span>
+                    <span>2001</span>
+                    <span>2h 39m</span>
+                </div>
+                <p class="movie-description">
+                    An orphaned boy discovers he is a wizard on his eleventh birthday and enrolls at Hogwarts School of Witchcraft and Wizardry. As he makes friends and uncovers the mystery of his parents' death, Harry finds himself standing between the wizarding world and the return of the dark lord who destroyed his family.
+                </p>
+                <div class="movie-details">
+                    <div class="detail">
+                        <span class="detail-label">Director</span>
+                        <span class="detail-value">Chris Columbus</span>
+                    </div>
+                    <div class="detail">
+                        <span class="detail-label">Starring</span>
+                        <span class="detail-value">Daniel Radcliffe, Emma Watson</span>
+                    </div>
+                    <div class="detail">
+                        <span class="detail-label">Rotten Tomatoes</span>
+                        <span class="detail-value">80%</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <!-- Movie 2: My Octopus Teacher -->
+    <section class="movie">
+        <div class="movie-inner">
+            <div class="movie-poster">
+                <img src="https://m.media-amazon.com/images/M/MV5BNjMzMTgxMjYtMjUzYi00NmZkLTg0MjUtZDM1NmQ0MjI3MzBhXkEyXkFqcGc@._V1_.jpg" alt="My Octopus Teacher">
+            </div>
+            <div class="movie-info">
+                <div class="movie-number">02</div>
+                <h2>My Octopus Teacher</h2>
+                <div class="movie-meta">
+                    <span class="rating">IMDb 8.1</span>
+                    <span class="genre">Documentary</span>
+                    <span>2020</span>
+                    <span>1h 30m</span>
+                </div>
+                <p class="movie-description">
+                    A filmmaker forges an unusual friendship with an octopus living in a South African kelp forest. Over the course of a year, he visits her daily, witnessing her remarkable intelligence, resilience, and the extraordinary bond that develops between human and wild creature, forever changing his understanding of the natural world.
+                </p>
+                <div class="movie-details">
+                    <div class="detail">
+                        <span class="detail-label">Directors</span>
+                        <span class="detail-value">Pippa Ehrlich, James Reed</span>
+                    </div>
+                    <div class="detail">
+                        <span class="detail-label">Featuring</span>
+                        <span class="detail-value">Craig Foster</span>
+                    </div>
+                    <div class="detail">
+                        <span class="detail-label">Rotten Tomatoes</span>
+                        <span class="detail-value">93%</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <!-- Movie 3: Downfall: The Case Against Boeing -->
+    <section class="movie">
+        <div class="movie-inner">
+            <div class="movie-poster">
+                <img src="https://m.media-amazon.com/images/M/MV5BYjNjZTIxMzMtMjZmNi00ZWI5LThiOWUtNjdhMGQ1OTVlMGM3XkEyXkFqcGc@._V1_.jpg" alt="Downfall: The Case Against Boeing">
+            </div>
+            <div class="movie-info">
+                <div class="movie-number">03</div>
+                <h2>Downfall: The Case Against Boeing</h2>
+                <div class="movie-meta">
+                    <span class="rating">IMDb 7.4</span>
+                    <span class="genre">Documentary</span>
+                    <span>2022</span>
+                    <span>1h 29m</span>
+                </div>
+                <p class="movie-description">
+                    An investigation into the two Boeing 737 MAX crashes that killed 346 people, exploring both the root causes and the human cost. The documentary exposes how Boeing's alleged priority of profit over safety contributed to catastrophic failures, tracing the once-iconic company's tragic fall from engineering excellence.
+                </p>
+                <div class="movie-details">
+                    <div class="detail">
+                        <span class="detail-label">Director</span>
+                        <span class="detail-value">Rory Kennedy</span>
+                    </div>
+                    <div class="detail">
+                        <span class="detail-label">Platform</span>
+                        <span class="detail-value">Netflix</span>
+                    </div>
+                    <div class="detail">
+                        <span class="detail-label">Rotten Tomatoes</span>
+                        <span class="detail-value">91%</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <!-- Movie 4: Whiplash -->
+    <section class="movie">
+        <div class="movie-inner">
+            <div class="movie-poster">
+                <img src="https://m.media-amazon.com/images/M/MV5BOTVhMWMxN2YtOGE3OS00ZjFkLTk0OGEtNzdhNGVjYzBiMGRjXkEyXkFqcGc@._V1_.jpg" alt="Whiplash">
+            </div>
+            <div class="movie-info">
+                <div class="movie-number">04</div>
+                <h2>Whiplash</h2>
+                <div class="movie-meta">
+                    <span class="rating">IMDb 8.5</span>
+                    <span class="genre">Drama</span>
+                    <span>2014</span>
+                    <span>1h 47m</span>
+                </div>
+                <p class="movie-description">
+                    Driven by his demanding music teacher, drummer Andrew Neiman is determined to succeed as a jazz musician — even if it destroys his personality. A relentless exploration of the cost of greatness, the thin line between mentorship and abuse, and how far one person will push another in pursuit of perfection.
+                </p>
+                <div class="movie-details">
+                    <div class="detail">
+                        <span class="detail-label">Director</span>
+                        <span class="detail-value">Damien Chazelle</span>
+                    </div>
+                    <div class="detail">
+                        <span class="detail-label">Starring</span>
+                        <span class="detail-value">Miles Teller, J.K. Simmons</span>
+                    </div>
+                    <div class="detail">
+                        <span class="detail-label">Rotten Tomatoes</span>
+                        <span class="detail-value">94%</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <p>Curated with care</p>
+    </footer>
+
+    <script>
+        // Intersection Observer for scroll animations
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, {
+            threshold: 0.15,
+            rootMargin: '0px 0px -50px 0px'
+        });
+
+        document.querySelectorAll('.movie-inner').forEach(el => {
+            observer.observe(el);
+        });
+    </script>
+</body>
+</html>
